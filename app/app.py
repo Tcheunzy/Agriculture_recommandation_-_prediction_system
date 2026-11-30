@@ -30,7 +30,7 @@ st.set_page_config(page_title="Agritech Answers", page_icon="🌾", layout="wide
 def appeler_api(methode: str, route: str, donnees: dict | None = None) -> dict | None:
     """Appelle l'API et affiche un message clair en cas d'erreur."""
     try:
-        reponse = requests.request(methode, f"{API_URL}{route}", json=donnees, timeout=30)
+        reponse = requests.request(methode, f"{API_URL}{route}", json=donnees, timeout=90)
     except requests.exceptions.RequestException:
         st.error(f"Impossible de joindre l'API ({API_URL}). Vérifiez qu'elle est démarrée.")
         return None
@@ -114,6 +114,10 @@ st.caption("Estimez le rendement de vos cultures et identifiez la culture la plu
 
 references = charger_references()
 if references is None:
+    charger_references.clear()  # vide le cache : le prochain chargement réessaiera
+    st.info("L'API met environ une minute à démarrer après une période d'inactivité.")
+    if st.button("Réessayer"):
+        st.rerun()
     st.stop()
 df_pays, cultures = references
 
